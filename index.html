@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work It Out</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans) & JetBrains Mono (Monospace) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            paper: '#FFFFFF',
+            parchment: '#F3EFE6',
+            borderMuted: '#E5DFD3',
+            charcoal: '#2C2A29',
+            inkLight: '#6E685F',
+            terracotta: '#C85A45',
+            terracottaLight: '#F9ECE9',
+            sage: '#6B8271',
+            sageLight: '#EEF2EF',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            'card': '0 1px 3px rgba(44, 42, 41, 0.04), 0 1px 2px rgba(44, 42, 41, 0.02)',
+            'card-hover': '0 4px 12px rgba(44, 42, 41, 0.06)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #2C2A29;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8D0C2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C4BAA9;
+    }
+
+    /* Heart pop animation */
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.28); }
+      70% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .animate-heart {
+      animation: heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* Input focus line transition */
+    .journal-input {
+      background: transparent;
+      border-bottom: 1px solid #E5DFD3;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .journal-input:focus {
+      outline: none;
+      border-bottom-color: #6B8271;
+      background-color: rgba(107, 130, 113, 0.04);
+    }
+
+    /* Toast fade animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+
+    /* Jump-to-date highlight pulse */
+    @keyframes dayHighlightPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(107, 130, 113, 0.45);
+        border-color: #6B8271;
+        background-color: rgba(238, 242, 239, 0.75);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(107, 130, 113, 0.12);
+        border-color: #6B8271;
+        background-color: rgba(238, 242, 239, 0.5);
+      }
+      100% {
+        box-shadow: 0 1px 3px rgba(44, 42, 41, 0.04), 0 1px 2px rgba(44, 42, 41, 0.02);
+      }
+    }
+    .animate-day-highlight {
+      animation: dayHighlightPulse 1.6s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-terracottaLight selection:text-terracotta">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-cream/95 backdrop-blur-sm border-b border-borderMuted px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button id="mobileMenuBtn" aria-label="Toggle Menu" class="p-2 rounded-lg border border-borderMuted bg-paper text-charcoal hover:bg-parchment transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <span class="font-serif text-lg font-semibold tracking-tight text-charcoal">Work It Out</span>
+    </div>
+    <div id="mobileYearBadge" title="Yearly total" aria-label="Yearly total" class="inline-flex items-center gap-1.5 font-mono text-xs font-medium px-2.5 py-1 rounded-full bg-terracottaLight text-terracotta border border-terracotta/20">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 22h16" />
+        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+      </svg>
+      <span id="mobileYearCount">0</span>
+    </div>
+  </header>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-charcoal/25 backdrop-blur-[1px] z-40 hidden lg:hidden transition-opacity"></div>
+
+  <!-- Left Sidebar (Persistent on Desktop, Collapsible Drawer on Mobile) -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-parchment border-r border-borderMuted flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <!-- Sidebar Header -->
+    <div class="p-6 pb-4 border-b border-borderMuted flex items-start justify-between">
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-inkLight mb-1">2027 Journal</p>
+        <h1 class="font-serif text-2xl font-bold text-charcoal leading-tight">Work It Out</h1>
+        <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-paper border border-borderMuted shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-terracotta fill-terracotta" viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <span id="sidebarYearTotal" class="font-mono text-xs text-charcoal font-medium">0 days in 2027</span>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" aria-label="Close Menu" class="lg:hidden p-1.5 rounded-lg text-inkLight hover:text-charcoal hover:bg-borderMuted/40 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Months Navigation List -->
+    <nav id="monthNav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <!-- Populated dynamically via JS -->
+    </nav>
+
+    <!-- Sidebar Footer: Backup Controls -->
+    <div class="p-4 border-t border-borderMuted bg-parchment/80">
+      <div class="flex items-center justify-center gap-3">
+        <button id="exportBtn" type="button" title="Save" aria-label="Save" class="flex-1 flex items-center justify-center p-2.5 text-charcoal bg-paper border border-borderMuted rounded-xl hover:border-sage hover:text-sage hover:bg-sageLight/40 transition shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+        </button>
+        <label for="importInput" title="Restore" aria-label="Restore" role="button" tabindex="0" class="flex-1 cursor-pointer flex items-center justify-center p-2.5 text-charcoal bg-paper border border-borderMuted rounded-xl hover:border-sage hover:text-sage hover:bg-sageLight/40 transition shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5m0 0L7 8m5-5v12" />
+          </svg>
+        </label>
+        <input id="importInput" type="file" accept="application/json" class="hidden" />
+      </div>
+      <p class="text-[10px] font-mono text-inkLight text-center mt-2.5">Auto-saved locally in browser</p>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 min-w-0 px-4 py-6 sm:px-8 lg:px-12 lg:py-10 max-w-6xl mx-auto w-full">
+    <!-- Month Header Banner -->
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-6 border-b border-borderMuted">
+      <div>
+        <p id="monthSubtitle" class="font-mono text-xs uppercase tracking-[0.14em] text-inkLight mb-1">31 Days &middot; Starts Friday</p>
+        <h2 id="activeMonthTitle" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal tracking-tight">January 2027</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+        <!-- Jump to Date Button & Popover -->
+        <div class="relative" id="jumpToDateWrapper">
+          <button id="jumpToDateBtn" type="button" aria-expanded="false" aria-controls="jumpToDatePopover" title="Jump to Date" aria-label="Jump to Date" class="inline-flex items-center justify-center p-2.5 rounded-2xl bg-paper border border-borderMuted text-charcoal hover:border-sage hover:text-sage hover:bg-sageLight/40 transition shadow-card">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </button>
+
+          <!-- Compact Popover -->
+          <div id="jumpToDatePopover" role="dialog" aria-label="Jump to date in 2027" class="hidden fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full sm:mt-2 z-40 sm:w-72 bg-paper border border-borderMuted rounded-2xl shadow-lg p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-serif text-sm font-semibold text-charcoal">Go to a Date</span>
+              <button id="closeJumpPopoverBtn" type="button" aria-label="Close" class="p-1 rounded-lg text-inkLight hover:text-charcoal hover:bg-parchment transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <form id="jumpToDateForm" class="space-y-3" novalidate>
+              <div>
+                <label for="jumpDateInput" class="block font-mono text-[11px] uppercase tracking-wider text-inkLight mb-1.5">Select 2027 date</label>
+                <input id="jumpDateInput" type="date" min="2027-01-01" max="2027-12-31" class="w-full px-3 py-2 rounded-xl bg-cream border border-borderMuted font-mono text-sm text-charcoal focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition" />
+                <p id="jumpDateError" class="hidden mt-1.5 text-xs font-mono text-terracotta">Please pick a date in 2027.</p>
+              </div>
+              <div class="flex items-center justify-end gap-2">
+                <button id="cancelJumpBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-mono text-inkLight hover:text-charcoal hover:bg-parchment transition">Cancel</button>
+                <button type="submit" class="px-4 py-1.5 rounded-xl bg-sage text-white text-xs font-mono font-medium hover:bg-sage/90 transition shadow-sm">Go</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Prominent "I showed up for X days, for me!" Pill -->
+        <div class="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-paper border border-borderMuted shadow-card">
+          <div class="w-9 h-9 rounded-full bg-terracottaLight flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-terracotta fill-terracotta" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="font-serif italic text-xs text-inkLight">Monthly Milestone</div>
+            <div id="monthHeartBanner" class="font-mono text-sm sm:text-base font-medium text-charcoal">
+              I showed up for <span class="text-terracotta font-semibold">0</span> days, for me!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subtle Column Legend (Desktop) -->
+    <div class="hidden md:grid md:grid-cols-12 gap-4 px-5 pb-2 font-mono text-[11px] uppercase tracking-wider text-inkLight">
+      <div class="col-span-2">Date</div>
+      <div class="col-span-4">Workout</div>
+      <div class="col-span-4">Joy</div>
+      <div class="col-span-2 text-right">Heart</div>
+    </div>
+
+    <!-- Daily Log Cards Container -->
+    <section id="daysContainer" class="space-y-3">
+      <!-- Populated dynamically via JS -->
+    </section>
+
+    <!-- Subtle Footer -->
+    <footer class="mt-12 pt-6 border-t border-borderMuted/70 text-center text-xs font-mono text-inkLight">
+      Work It Out &mdash; Little steps, every day.
+    </footer>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden">
+    <div class="bg-charcoal text-cream text-xs font-mono px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 toast-enter">
+      <span id="toastMessage">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const YEAR = 2027;
+      const STORAGE_KEY = 'habit_log_2027_v1';
+      const MONTHS = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+      // State
+      let activeMonth = 0; // 0 = January
+      let habitData = loadData();
+      let toastTimer = null;
+
+      // DOM References
+      const monthNav = document.getElementById('monthNav');
+      const daysContainer = document.getElementById('daysContainer');
+      const activeMonthTitle = document.getElementById('activeMonthTitle');
+      const monthSubtitle = document.getElementById('monthSubtitle');
+      const monthHeartBanner = document.getElementById('monthHeartBanner');
+      const sidebarYearTotal = document.getElementById('sidebarYearTotal');
+      const mobileYearCount = document.getElementById('mobileYearCount');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const importInput = document.getElementById('importInput');
+      const toastEl = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      const jumpToDateWrapper = document.getElementById('jumpToDateWrapper');
+      const jumpToDateBtn = document.getElementById('jumpToDateBtn');
+      const jumpToDatePopover = document.getElementById('jumpToDatePopover');
+      const closeJumpPopoverBtn = document.getElementById('closeJumpPopoverBtn');
+      const cancelJumpBtn = document.getElementById('cancelJumpBtn');
+      const jumpToDateForm = document.getElementById('jumpToDateForm');
+      const jumpDateInput = document.getElementById('jumpDateInput');
+      const jumpDateError = document.getElementById('jumpDateError');
+
+      // Helpers
+      function formatDateKey(monthIndex, day) {
+        const m = String(monthIndex + 1).padStart(2, '0');
+        const d = String(day).padStart(2, '0');
+        return `${YEAR}-${m}-${d}`;
+      }
+
+      function getDaysInMonth(monthIndex) {
+        return new Date(YEAR, monthIndex + 1, 0).getDate();
+      }
+
+      function getMonthStartWeekday(monthIndex) {
+        return new Date(YEAR, monthIndex, 1).getDay();
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return typeof parsed === 'object' && parsed !== null ? parsed : {};
+        } catch (err) {
+          console.error('Failed to load habit data:', err);
+          return {};
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(habitData));
+        } catch (err) {
+          console.error('Failed to save habit data:', err);
+          showToast('Storage limit reached — export JSON to back up');
+        }
+      }
+
+      function getEntry(dateKey) {
+        if (!habitData[dateKey]) {
+          return { workout: '', joy: '', heart: false };
+        }
+        return {
+          workout: habitData[dateKey].workout || '',
+          joy: habitData[dateKey].joy || '',
+          heart: Boolean(habitData[dateKey].heart)
+        };
+      }
+
+      function updateEntry(dateKey, patch) {
+        const current = getEntry(dateKey);
+        const updated = { ...current, ...patch };
+        if (!updated.workout && !updated.joy && !updated.heart) {
+          delete habitData[dateKey];
+        } else {
+          habitData[dateKey] = updated;
+        }
+        saveData();
+      }
+
+      function countMonthHearts(monthIndex) {
+        const totalDays = getDaysInMonth(monthIndex);
+        let count = 0;
+        for (let d = 1; d <= totalDays; d++) {
+          const key = formatDateKey(monthIndex, d);
+          if (habitData[key] && habitData[key].heart) {
+            count++;
+          }
+        }
+        return count;
+      }
+
+      function countYearHearts() {
+        let total = 0;
+        for (let m = 0; m < 12; m++) {
+          total += countMonthHearts(m);
+        }
+        return total;
+      }
+
+      function showToast(message) {
+        toastMessage.textContent = message;
+        toastEl.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 2400);
+      }
+
+      // Render Sidebar Month List
+      function renderSidebar() {
+        const yearHearts = countYearHearts();
+        sidebarYearTotal.textContent = `${yearHearts} ${yearHearts === 1 ? 'day' : 'days'} in ${YEAR}`;
+        mobileYearCount.textContent = yearHearts;
+
+        monthNav.innerHTML = '';
+        MONTHS.forEach((monthName, idx) => {
+          const hearts = countMonthHearts(idx);
+          const isActive = idx === activeMonth;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = [
+            'w-full text-left px-3.5 py-2.5 rounded-xl transition-all duration-150 flex items-center justify-between gap-2 group',
+            isActive
+              ? 'bg-paper border border-borderMuted shadow-card text-charcoal'
+              : 'border border-transparent text-inkLight hover:bg-paper/60 hover:text-charcoal'
+          ].join(' ');
+
+          btn.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-serif text-[15px] font-semibold leading-snug ${isActive ? 'text-charcoal' : 'text-charcoal/85 group-hover:text-charcoal'}">
+                ${monthName}
+              </div>
+            </div>
+            <div class="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[11px] font-medium ${
+              hearts > 0
+                ? 'bg-terracottaLight text-terracotta border border-terracotta/20'
+                : 'bg-cream text-inkLight/80 border border-borderMuted/80'
+            }">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 ${hearts > 0 ? 'fill-terracotta text-terracotta' : 'fill-none text-inkLight/70'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+              <span>${hearts}</span>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            activeMonth = idx;
+            renderSidebar();
+            renderMonthView();
+            closeMobileSidebar();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          monthNav.appendChild(btn);
+        });
+      }
+
+      // Update Counters Only (lightweight, preserves input focus)
+      function updateCounters() {
+        const monthHearts = countMonthHearts(activeMonth);
+        monthHeartBanner.innerHTML = `I showed up for <span class="text-terracotta font-semibold">${monthHearts}</span> ${monthHearts === 1 ? 'day' : 'days'}, for me!`;
+        renderSidebar();
+      }
+
+      // Render Active Month View
+      function renderMonthView() {
+        const monthName = MONTHS[activeMonth];
+        const totalDays = getDaysInMonth(activeMonth);
+        const startWeekday = getMonthStartWeekday(activeMonth);
+        const monthHearts = countMonthHearts(activeMonth);
+
+        activeMonthTitle.textContent = `${monthName} ${YEAR}`;
+        monthSubtitle.innerHTML = `${totalDays} Days &middot; Starts ${WEEKDAYS_LONG[startWeekday]}`;
+        monthHeartBanner.innerHTML = `I showed up for <span class="text-terracotta font-semibold">${monthHearts}</span> ${monthHearts === 1 ? 'day' : 'days'}, for me!`;
+
+        daysContainer.innerHTML = '';
+
+        for (let d = 1; d <= totalDays; d++) {
+          const dateObj = new Date(YEAR, activeMonth, d);
+          const weekdayIndex = dateObj.getDay();
+          const isWeekend = weekdayIndex === 0 || weekdayIndex === 6;
+          const dateKey = formatDateKey(activeMonth, d);
+          const entry = getEntry(dateKey);
+
+          const card = document.createElement('article');
+          card.dataset.date = dateKey;
+          card.className = [
+            'bg-paper border rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 transition-all duration-150 shadow-card hover:shadow-card-hover',
+            entry.heart ? 'border-terracotta/35 bg-gradient-to-r from-paper to-terracottaLight/25' : 'border-borderMuted'
+          ].join(' ');
+
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center';
+
+          // 1. Date Column
+          const dateCol = document.createElement('div');
+          dateCol.className = 'md:col-span-2 flex items-center justify-between md:justify-start gap-3';
+          dateCol.innerHTML = `
+            <div class="flex items-baseline gap-2.5">
+              <span class="font-mono text-xl font-medium text-charcoal w-7 text-left">${String(d).padStart(2, '0')}</span>
+              <span class="font-mono text-xs uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                isWeekend
+                  ? 'bg-sageLight text-sage font-medium'
+                  : 'bg-parchment text-inkLight'
+              }">${WEEKDAYS_SHORT[weekdayIndex]}</span>
+            </div>
+          `;
+
+          // Mobile Heart Button (placed inline with date on small screens)
+          const heartBtnMobile = createHeartButton(dateKey, entry.heart, card);
+          heartBtnMobile.classList.add('md:hidden');
+          dateCol.appendChild(heartBtnMobile);
+
+          // 2. Workout Input Column
+          const workoutCol = document.createElement('div');
+          workoutCol.className = 'md:col-span-4 flex items-center gap-2.5';
+          const workoutLabel = document.createElement('label');
+          const workoutInputId = `workout-${dateKey}`;
+          workoutLabel.setAttribute('for', workoutInputId);
+          workoutLabel.setAttribute('title', 'Workout');
+          workoutLabel.setAttribute('aria-label', 'Workout');
+          workoutLabel.className = 'text-inkLight shrink-0 flex items-center justify-center cursor-pointer';
+          workoutLabel.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.5 6.5h11" class="hidden" />
+              <path d="M14.4 14.4 9.6 9.6" />
+              <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" />
+              <path d="m21.5 21.5-1.4-1.4" />
+              <path d="M3.9 3.9 2.5 2.5" />
+              <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" />
+            </svg>
+          `;
+          const workoutInput = document.createElement('input');
+          workoutInput.id = workoutInputId;
+          workoutInput.type = 'text';
+          workoutInput.value = entry.workout;
+          workoutInput.setAttribute('aria-label', 'Workout');
+          workoutInput.className = 'journal-input w-full py-1.5 px-1 text-sm text-charcoal';
+          workoutInput.addEventListener('input', (e) => {
+            updateEntry(dateKey, { workout: e.target.value });
+          });
+          workoutCol.appendChild(workoutLabel);
+          workoutCol.appendChild(workoutInput);
+
+          // 3. Joy Input Column
+          const joyCol = document.createElement('div');
+          joyCol.className = 'md:col-span-4 flex items-center gap-2.5';
+          const joyLabel = document.createElement('label');
+          const joyInputId = `joy-${dateKey}`;
+          joyLabel.setAttribute('for', joyInputId);
+          joyLabel.setAttribute('title', 'Joy');
+          joyLabel.setAttribute('aria-label', 'Joy');
+          joyLabel.className = 'text-inkLight shrink-0 flex items-center justify-center cursor-pointer';
+          joyLabel.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+          `;
+          const joyInput = document.createElement('input');
+          joyInput.id = joyInputId;
+          joyInput.type = 'text';
+          joyInput.value = entry.joy;
+          joyInput.setAttribute('aria-label', 'Joy');
+          joyInput.className = 'journal-input w-full py-1.5 px-1 text-sm text-charcoal';
+          joyInput.addEventListener('input', (e) => {
+            updateEntry(dateKey, { joy: e.target.value });
+          });
+          joyCol.appendChild(joyLabel);
+          joyCol.appendChild(joyInput);
+
+          // 4. Desktop Heart Toggle Column
+          const heartCol = document.createElement('div');
+          heartCol.className = 'hidden md:flex md:col-span-2 justify-end';
+          const heartBtnDesktop = createHeartButton(dateKey, entry.heart, card);
+          heartCol.appendChild(heartBtnDesktop);
+
+          // Keep mobile & desktop buttons in sync if clicked
+          function syncHeartButtons(isOn) {
+            [heartBtnMobile, heartBtnDesktop].forEach((b) => {
+              setHeartButtonState(b, isOn);
+            });
+            if (isOn) {
+              card.classList.remove('border-borderMuted');
+              card.classList.add('border-terracotta/35', 'bg-gradient-to-r', 'from-paper', 'to-terracottaLight/25');
+            } else {
+              card.classList.add('border-borderMuted');
+              card.classList.remove('border-terracotta/35', 'bg-gradient-to-r', 'from-paper', 'to-terracottaLight/25');
+            }
+          }
+
+          [heartBtnMobile, heartBtnDesktop].forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const current = getEntry(dateKey);
+              const nextState = !current.heart;
+              updateEntry(dateKey, { heart: nextState });
+              syncHeartButtons(nextState);
+              if (nextState) {
+                btn.querySelector('svg').classList.remove('animate-heart');
+                void btn.querySelector('svg').offsetWidth; // trigger reflow
+                btn.querySelector('svg').classList.add('animate-heart');
+              }
+              updateCounters();
+            });
+          });
+
+          grid.appendChild(dateCol);
+          grid.appendChild(workoutCol);
+          grid.appendChild(joyCol);
+          grid.appendChild(heartCol);
+          card.appendChild(grid);
+          daysContainer.appendChild(card);
+        }
+      }
+
+      function createHeartButton(dateKey, isActive) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Toggle heart for ${dateKey}`);
+        btn.className = 'p-2 rounded-full transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-terracotta/30';
+        btn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 transition-colors duration-150" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        `;
+        setHeartButtonState(btn, isActive);
+        return btn;
+      }
+
+      function setHeartButtonState(btn, isActive) {
+        const svg = btn.querySelector('svg');
+        btn.setAttribute('aria-pressed', String(isActive));
+        if (isActive) {
+          btn.classList.add('bg-terracottaLight');
+          btn.classList.remove('hover:bg-parchment');
+          svg.classList.add('text-terracotta', 'fill-terracotta');
+          svg.classList.remove('text-inkLight/60', 'fill-none');
+        } else {
+          btn.classList.remove('bg-terracottaLight');
+          btn.classList.add('hover:bg-parchment');
+          svg.classList.remove('text-terracotta', 'fill-terracotta');
+          svg.classList.add('text-inkLight/60', 'fill-none');
+        }
+      }
+
+      // Mobile Sidebar Controls
+      function openMobileSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        sidebarOverlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeMobileSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        sidebarOverlay.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      mobileMenuBtn.addEventListener('click', openMobileSidebar);
+      closeSidebarBtn.addEventListener('click', closeMobileSidebar);
+      sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+      // Jump to Date Popover Controls
+      function getDefaultJumpDate() {
+        const now = new Date();
+        if (now.getFullYear() === YEAR) {
+          return formatDateKey(now.getMonth(), now.getDate());
+        }
+        return formatDateKey(activeMonth, 1);
+      }
+
+      function openJumpPopover() {
+        jumpDateError.classList.add('hidden');
+        jumpDateInput.value = getDefaultJumpDate();
+        jumpToDatePopover.classList.remove('hidden');
+        jumpToDateBtn.setAttribute('aria-expanded', 'true');
+        setTimeout(() => jumpDateInput.focus(), 20);
+      }
+
+      function closeJumpPopover() {
+        jumpToDatePopover.classList.add('hidden');
+        jumpToDateBtn.setAttribute('aria-expanded', 'false');
+        jumpDateError.classList.add('hidden');
+      }
+
+      function jumpToDate(dateStr) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+          jumpDateError.classList.remove('hidden');
+          return;
+        }
+        const [yStr, mStr, dStr] = dateStr.split('-');
+        const y = parseInt(yStr, 10);
+        const m = parseInt(mStr, 10) - 1;
+        const d = parseInt(dStr, 10);
+
+        if (y !== YEAR || m < 0 || m > 11 || d < 1 || d > getDaysInMonth(m)) {
+          jumpDateError.classList.remove('hidden');
+          return;
+        }
+
+        const dateKey = formatDateKey(m, d);
+        closeJumpPopover();
+        closeMobileSidebar();
+
+        if (activeMonth !== m) {
+          activeMonth = m;
+          renderSidebar();
+          renderMonthView();
+        }
+
+        requestAnimationFrame(() => {
+          const targetCard = daysContainer.querySelector(`[data-date="${dateKey}"]`);
+          if (targetCard) {
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetCard.classList.remove('animate-day-highlight');
+            void targetCard.offsetWidth;
+            targetCard.classList.add('animate-day-highlight');
+
+            const workoutEl = document.getElementById(`workout-${dateKey}`);
+            if (workoutEl) {
+              setTimeout(() => workoutEl.focus({ preventScroll: true }), 350);
+            }
+          }
+        });
+      }
+
+      jumpToDateBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (jumpToDatePopover.classList.contains('hidden')) {
+          openJumpPopover();
+        } else {
+          closeJumpPopover();
+        }
+      });
+
+      closeJumpPopoverBtn.addEventListener('click', closeJumpPopover);
+      cancelJumpBtn.addEventListener('click', closeJumpPopover);
+
+      jumpToDateForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        jumpToDate(jumpDateInput.value);
+      });
+
+      jumpDateInput.addEventListener('input', () => {
+        jumpDateError.classList.add('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!jumpToDatePopover.classList.contains('hidden') && !jumpToDateWrapper.contains(e.target)) {
+          closeJumpPopover();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !jumpToDatePopover.classList.contains('hidden')) {
+          closeJumpPopover();
+          jumpToDateBtn.focus();
+        }
+      });
+
+      // Export JSON
+      exportBtn.addEventListener('click', () => {
+        try {
+          const dataStr = JSON.stringify(habitData, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'habit-log-2027-backup.json';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('Exported habit-log-2027-backup.json');
+        } catch (err) {
+          console.error(err);
+          showToast('Export failed');
+        }
+      });
+
+      // Import JSON
+      importInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const imported = JSON.parse(event.target.result);
+            if (typeof imported !== 'object' || imported === null || Array.isArray(imported)) {
+              throw new Error('Invalid JSON structure');
+            }
+            habitData = imported;
+            saveData();
+            renderSidebar();
+            renderMonthView();
+            showToast('Backup imported successfully');
+          } catch (err) {
+            console.error(err);
+            showToast('Invalid JSON backup file');
+          } finally {
+            importInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Initialize
+      renderSidebar();
+      renderMonthView();
+    })();
+  </script>
+</body>
+</html>
