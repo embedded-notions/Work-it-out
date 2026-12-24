@@ -115,6 +115,34 @@
       animation: dayHighlightPulse 1.6s ease-out;
     }
 
+    /* Tactile 3D Header Controls */
+    .control-3d {
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid #DCD3C4;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5EFE4 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 4px 0 #D5C8B8,
+        0 6px 12px rgba(60, 45, 30, 0.14);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
+    }
+    .control-3d-interactive:hover {
+      transform: translateY(-1px);
+      border-color: #CBBFA9;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 5px 0 #D5C8B8,
+        0 8px 16px rgba(60, 45, 30, 0.16);
+    }
+    .control-3d-interactive:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 2px 0 #D5C8B8,
+        0 3px 6px rgba(60, 45, 30, 0.14);
+    }
+
     /* Vintage Thermal Paper Receipt Styling */
     .receipt-paper {
       position: relative;
@@ -227,7 +255,7 @@
     <!-- Sidebar Header -->
     <div class="p-6 pb-4 border-b border-borderMuted flex items-start justify-between">
       <div>
-        <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-inkLight mb-1">2027 Journal</p>
+        <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-inkLight mb-1">Wellness Journal</p>
         <h1 class="font-serif text-2xl font-bold text-charcoal leading-tight">Work It Out</h1>
         <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-paper border border-borderMuted shadow-sm">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-terracotta fill-terracotta" viewBox="0 0 24 24">
@@ -272,69 +300,36 @@
     <!-- Month Header Banner -->
     <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-6 border-b border-borderMuted">
       <div>
-        <p id="monthSubtitle" class="font-mono text-xs uppercase tracking-[0.14em] text-inkLight mb-1">31 Days &middot; Starts Friday</p>
         <h2 id="activeMonthTitle" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal tracking-tight">January 2027</h2>
       </div>
 
       <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
-        <!-- Printer / Weekly Receipt Button -->
-        <button id="openReceiptBtn" type="button" title="Weekly Workout Receipt" aria-label="Weekly Workout Receipt" class="inline-flex items-center justify-center p-2.5 rounded-2xl bg-paper border border-borderMuted text-charcoal hover:border-sage hover:text-sage hover:bg-sageLight/40 transition shadow-card">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <!-- 1. Today Mini Calendar Page Button (jumps directly to today) -->
+        <div class="relative" id="jumpToDateWrapper">
+          <button id="jumpToDateBtn" type="button" title="Jump to Today" aria-label="Jump to Today" class="control-3d control-3d-interactive inline-flex flex-col items-center justify-start w-[46px] overflow-hidden">
+            <span class="w-full h-3.5 bg-terracotta flex items-center justify-center shrink-0 shadow-[inset_0_-1px_0_rgba(0,0,0,0.12)]">
+              <span id="todayCalMonth" class="font-mono text-[8px] uppercase tracking-wider text-white font-semibold leading-none">DEC</span>
+            </span>
+            <span id="todayCalDay" class="flex-1 flex items-center justify-center font-mono text-sm font-bold text-charcoal leading-none">24</span>
+          </button>
+        </div>
+
+        <!-- 2. Compact Monthly Heart Count Badge -->
+        <div id="monthHeartBadge" title="Hearts this month" aria-label="Hearts this month" class="control-3d inline-flex items-center justify-center gap-2 px-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-terracotta fill-terracotta shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <span id="monthHeartCount" class="font-mono text-sm font-semibold text-charcoal">0</span>
+        </div>
+
+        <!-- 3. Printer / Weekly Receipt Button -->
+        <button id="openReceiptBtn" type="button" title="Weekly Workout Receipt" aria-label="Weekly Workout Receipt" class="control-3d control-3d-interactive inline-flex items-center justify-center w-[46px] text-charcoal hover:text-sage">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 9V2h12v7" />
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
             <rect x="6" y="14" width="12" height="8" rx="1" />
           </svg>
         </button>
-
-        <!-- Jump to Date Button & Popover -->
-        <div class="relative" id="jumpToDateWrapper">
-          <button id="jumpToDateBtn" type="button" aria-expanded="false" aria-controls="jumpToDatePopover" title="Jump to Date" aria-label="Jump to Date" class="inline-flex items-center justify-center p-2.5 rounded-2xl bg-paper border border-borderMuted text-charcoal hover:border-sage hover:text-sage hover:bg-sageLight/40 transition shadow-card">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-          </button>
-
-          <!-- Compact Popover -->
-          <div id="jumpToDatePopover" role="dialog" aria-label="Jump to date in 2027" class="hidden fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-20 sm:top-full sm:mt-2 z-40 sm:w-72 bg-paper border border-borderMuted rounded-2xl shadow-lg p-4">
-            <div class="flex items-center justify-between mb-3">
-              <span class="font-serif text-sm font-semibold text-charcoal">Go to a Date</span>
-              <button id="closeJumpPopoverBtn" type="button" aria-label="Close" class="p-1 rounded-lg text-inkLight hover:text-charcoal hover:bg-parchment transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            <form id="jumpToDateForm" class="space-y-3" novalidate>
-              <div>
-                <label for="jumpDateInput" class="block font-mono text-[11px] uppercase tracking-wider text-inkLight mb-1.5">Select 2027 date</label>
-                <input id="jumpDateInput" type="date" min="2027-01-01" max="2027-12-31" class="w-full px-3 py-2 rounded-xl bg-cream border border-borderMuted font-mono text-sm text-charcoal focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20 transition" />
-                <p id="jumpDateError" class="hidden mt-1.5 text-xs font-mono text-terracotta">Please pick a date in 2027.</p>
-              </div>
-              <div class="flex items-center justify-end gap-2">
-                <button id="cancelJumpBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-mono text-inkLight hover:text-charcoal hover:bg-parchment transition">Cancel</button>
-                <button type="submit" class="px-4 py-1.5 rounded-xl bg-sage text-white text-xs font-mono font-medium hover:bg-sage/90 transition shadow-sm">Go</button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <!-- Prominent "I showed up for X days, for me!" Pill -->
-        <div class="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-paper border border-borderMuted shadow-card">
-          <div class="w-9 h-9 rounded-full bg-terracottaLight flex items-center justify-center shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-terracotta fill-terracotta" viewBox="0 0 24 24">
-              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-            </svg>
-          </div>
-          <div class="leading-tight">
-            <div class="font-serif italic text-xs text-inkLight">Monthly Milestone</div>
-            <div id="monthHeartBanner" class="font-mono text-sm sm:text-base font-medium text-charcoal">
-              I showed up for <span class="text-terracotta font-semibold">0</span> days, for me!
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -449,17 +444,22 @@
 
   <script>
     (function () {
-      const YEAR = 2027;
       const STORAGE_KEY = 'habit_log_2027_v1';
       const MONTHS = [
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
       ];
+      const MONTH_LIST = [
+        { year: 2026, month: 11, label: 'December 2026', shortLabel: 'Dec 2026' },
+        ...MONTHS.map((name, idx) => ({ year: 2027, month: idx, label: `${name} 2027`, shortLabel: name }))
+      ];
       const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const MIN_DATE = new Date(2026, 11, 1); // Dec 1, 2026
+      const MAX_DATE = new Date(2027, 11, 31); // Dec 31, 2027
 
       // State
-      let activeMonth = 0; // 0 = January
+      let activeMonthIndex = 0; // Index into MONTH_LIST (0 = December 2026)
       let habitData = loadData();
       let toastTimer = null;
       let isExportingReceipt = false;
@@ -468,8 +468,7 @@
       const monthNav = document.getElementById('monthNav');
       const daysContainer = document.getElementById('daysContainer');
       const activeMonthTitle = document.getElementById('activeMonthTitle');
-      const monthSubtitle = document.getElementById('monthSubtitle');
-      const monthHeartBanner = document.getElementById('monthHeartBanner');
+      const monthHeartCount = document.getElementById('monthHeartCount');
       const sidebarYearTotal = document.getElementById('sidebarYearTotal');
       const mobileYearCount = document.getElementById('mobileYearCount');
       const sidebar = document.getElementById('sidebar');
@@ -481,14 +480,9 @@
       const importLabel = document.querySelector('label[for="importInput"]');
       const toastEl = document.getElementById('toast');
       const toastMessage = document.getElementById('toastMessage');
-      const jumpToDateWrapper = document.getElementById('jumpToDateWrapper');
       const jumpToDateBtn = document.getElementById('jumpToDateBtn');
-      const jumpToDatePopover = document.getElementById('jumpToDatePopover');
-      const closeJumpPopoverBtn = document.getElementById('closeJumpPopoverBtn');
-      const cancelJumpBtn = document.getElementById('cancelJumpBtn');
-      const jumpToDateForm = document.getElementById('jumpToDateForm');
-      const jumpDateInput = document.getElementById('jumpDateInput');
-      const jumpDateError = document.getElementById('jumpDateError');
+      const todayCalMonth = document.getElementById('todayCalMonth');
+      const todayCalDay = document.getElementById('todayCalDay');
 
       // Receipt Modal DOM References
       const openReceiptBtn = document.getElementById('openReceiptBtn');
@@ -503,22 +497,22 @@
       const receiptWorkoutCount = document.getElementById('receiptWorkoutCount');
       const receiptHeartCount = document.getElementById('receiptHeartCount');
 
-      // Weekly Receipt State (0-indexed offset from Jan 1, 2027, snapped to Sunday)
+      // Weekly Receipt State (0-indexed offset from Dec 1, 2026, snapped to Sunday)
       let currentWeekStartOffset = 0;
 
       // Helpers
-      function formatDateKey(monthIndex, day) {
+      function formatDateKey(year, monthIndex, day) {
         const m = String(monthIndex + 1).padStart(2, '0');
         const d = String(day).padStart(2, '0');
-        return `${YEAR}-${m}-${d}`;
+        return `${year}-${m}-${d}`;
       }
 
-      function getDaysInMonth(monthIndex) {
-        return new Date(YEAR, monthIndex + 1, 0).getDate();
+      function getDaysInMonth(year, monthIndex) {
+        return new Date(year, monthIndex + 1, 0).getDate();
       }
 
-      function getMonthStartWeekday(monthIndex) {
-        return new Date(YEAR, monthIndex, 1).getDay();
+      function getMonthStartWeekday(year, monthIndex) {
+        return new Date(year, monthIndex, 1).getDay();
       }
 
       function loadData() {
@@ -564,11 +558,11 @@
         saveData();
       }
 
-      function countMonthHearts(monthIndex) {
-        const totalDays = getDaysInMonth(monthIndex);
+      function countMonthHearts(year, monthIndex) {
+        const totalDays = getDaysInMonth(year, monthIndex);
         let count = 0;
         for (let d = 1; d <= totalDays; d++) {
-          const key = formatDateKey(monthIndex, d);
+          const key = formatDateKey(year, monthIndex, d);
           if (habitData[key] && habitData[key].heart) {
             count++;
           }
@@ -576,11 +570,11 @@
         return count;
       }
 
-      function countYearHearts() {
+      function countTotalHearts() {
         let total = 0;
-        for (let m = 0; m < 12; m++) {
-          total += countMonthHearts(m);
-        }
+        MONTH_LIST.forEach((m) => {
+          total += countMonthHearts(m.year, m.month);
+        });
         return total;
       }
 
@@ -595,14 +589,14 @@
 
       // Render Sidebar Month List
       function renderSidebar() {
-        const yearHearts = countYearHearts();
-        sidebarYearTotal.textContent = `${yearHearts} ${yearHearts === 1 ? 'day' : 'days'} in ${YEAR}`;
-        mobileYearCount.textContent = yearHearts;
+        const totalHearts = countTotalHearts();
+        sidebarYearTotal.textContent = `${totalHearts} ${totalHearts === 1 ? 'day' : 'days'} total`;
+        mobileYearCount.textContent = totalHearts;
 
         monthNav.innerHTML = '';
-        MONTHS.forEach((monthName, idx) => {
-          const hearts = countMonthHearts(idx);
-          const isActive = idx === activeMonth;
+        MONTH_LIST.forEach((monthObj, idx) => {
+          const hearts = countMonthHearts(monthObj.year, monthObj.month);
+          const isActive = idx === activeMonthIndex;
 
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -616,7 +610,7 @@
           btn.innerHTML = `
             <div class="min-w-0">
               <div class="font-serif text-[15px] font-semibold leading-snug ${isActive ? 'text-charcoal' : 'text-charcoal/85 group-hover:text-charcoal'}">
-                ${monthName}
+                ${monthObj.shortLabel}
               </div>
             </div>
             <div class="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[11px] font-medium ${
@@ -632,7 +626,7 @@
           `;
 
           btn.addEventListener('click', () => {
-            activeMonth = idx;
+            activeMonthIndex = idx;
             renderSidebar();
             renderMonthView();
             closeMobileSidebar();
@@ -645,29 +639,32 @@
 
       // Update Counters Only (lightweight, preserves input focus)
       function updateCounters() {
-        const monthHearts = countMonthHearts(activeMonth);
-        monthHeartBanner.innerHTML = `I showed up for <span class="text-terracotta font-semibold">${monthHearts}</span> ${monthHearts === 1 ? 'day' : 'days'}, for me!`;
+        const active = MONTH_LIST[activeMonthIndex];
+        const monthHearts = countMonthHearts(active.year, active.month);
+        if (monthHeartCount) {
+          monthHeartCount.textContent = String(monthHearts);
+        }
         renderSidebar();
       }
 
       // Render Active Month View
       function renderMonthView() {
-        const monthName = MONTHS[activeMonth];
-        const totalDays = getDaysInMonth(activeMonth);
-        const startWeekday = getMonthStartWeekday(activeMonth);
-        const monthHearts = countMonthHearts(activeMonth);
+        const active = MONTH_LIST[activeMonthIndex];
+        const totalDays = getDaysInMonth(active.year, active.month);
+        const monthHearts = countMonthHearts(active.year, active.month);
 
-        activeMonthTitle.textContent = `${monthName} ${YEAR}`;
-        monthSubtitle.innerHTML = `${totalDays} Days &middot; Starts ${WEEKDAYS_LONG[startWeekday]}`;
-        monthHeartBanner.innerHTML = `I showed up for <span class="text-terracotta font-semibold">${monthHearts}</span> ${monthHearts === 1 ? 'day' : 'days'}, for me!`;
+        activeMonthTitle.textContent = active.label;
+        if (monthHeartCount) {
+          monthHeartCount.textContent = String(monthHearts);
+        }
 
         daysContainer.innerHTML = '';
 
         for (let d = 1; d <= totalDays; d++) {
-          const dateObj = new Date(YEAR, activeMonth, d);
+          const dateObj = new Date(active.year, active.month, d);
           const weekdayIndex = dateObj.getDay();
           const isWeekend = weekdayIndex === 0 || weekdayIndex === 6;
-          const dateKey = formatDateKey(activeMonth, d);
+          const dateKey = formatDateKey(active.year, active.month, d);
           const entry = getEntry(dateKey);
 
           const card = document.createElement('article');
@@ -871,50 +868,41 @@
       closeSidebarBtn.addEventListener('click', closeMobileSidebar);
       sidebarOverlay.addEventListener('click', closeMobileSidebar);
 
-      // Jump to Date Popover Controls
-      function getDefaultJumpDate() {
+      // Today Mini Calendar Page Button & Direct Jump
+      function getTodayTargetDate() {
         const now = new Date();
-        if (now.getFullYear() === YEAR) {
-          return formatDateKey(now.getMonth(), now.getDate());
+        if (now >= MIN_DATE && now <= MAX_DATE) {
+          return now;
         }
-        return formatDateKey(activeMonth, 1);
+        // Default fallback when outside log range
+        return new Date(2026, 11, 24);
       }
 
-      function openJumpPopover() {
-        jumpDateError.classList.add('hidden');
-        jumpDateInput.value = getDefaultJumpDate();
-        jumpToDatePopover.classList.remove('hidden');
-        jumpToDateBtn.setAttribute('aria-expanded', 'true');
-        setTimeout(() => jumpDateInput.focus(), 20);
-      }
-
-      function closeJumpPopover() {
-        jumpToDatePopover.classList.add('hidden');
-        jumpToDateBtn.setAttribute('aria-expanded', 'false');
-        jumpDateError.classList.add('hidden');
+      function initTodayCalendarBadge() {
+        const today = getTodayTargetDate();
+        if (todayCalMonth) {
+          todayCalMonth.textContent = MONTHS[today.getMonth()].slice(0, 3).toUpperCase();
+        }
+        if (todayCalDay) {
+          todayCalDay.textContent = String(today.getDate());
+        }
       }
 
       function jumpToDate(dateStr) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-          jumpDateError.classList.remove('hidden');
-          return;
-        }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
         const [yStr, mStr, dStr] = dateStr.split('-');
         const y = parseInt(yStr, 10);
         const m = parseInt(mStr, 10) - 1;
         const d = parseInt(dStr, 10);
 
-        if (y !== YEAR || m < 0 || m > 11 || d < 1 || d > getDaysInMonth(m)) {
-          jumpDateError.classList.remove('hidden');
-          return;
-        }
+        const targetListIndex = MONTH_LIST.findIndex((item) => item.year === y && item.month === m);
+        if (targetListIndex === -1 || d < 1 || d > getDaysInMonth(y, m)) return;
 
-        const dateKey = formatDateKey(m, d);
-        closeJumpPopover();
+        const dateKey = formatDateKey(y, m, d);
         closeMobileSidebar();
 
-        if (activeMonth !== m) {
-          activeMonth = m;
+        if (activeMonthIndex !== targetListIndex) {
+          activeMonthIndex = targetListIndex;
           renderSidebar();
           renderMonthView();
         }
@@ -935,53 +923,31 @@
         });
       }
 
-      jumpToDateBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (jumpToDatePopover.classList.contains('hidden')) {
-          openJumpPopover();
-        } else {
-          closeJumpPopover();
-        }
-      });
-
-      closeJumpPopoverBtn.addEventListener('click', closeJumpPopover);
-      cancelJumpBtn.addEventListener('click', closeJumpPopover);
-
-      jumpToDateForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        jumpToDate(jumpDateInput.value);
-      });
-
-      jumpDateInput.addEventListener('input', () => {
-        jumpDateError.classList.add('hidden');
-      });
-
-      document.addEventListener('click', (e) => {
-        if (!jumpToDatePopover.classList.contains('hidden') && !jumpToDateWrapper.contains(e.target)) {
-          closeJumpPopover();
-        }
+      jumpToDateBtn.addEventListener('click', () => {
+        const today = getTodayTargetDate();
+        const key = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+        jumpToDate(key);
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (!receiptModal.classList.contains('hidden')) {
-            closeReceiptModal();
-            openReceiptBtn.focus();
-          } else if (!jumpToDatePopover.classList.contains('hidden')) {
-            closeJumpPopover();
-            jumpToDateBtn.focus();
-          }
+        if (e.key === 'Escape' && !receiptModal.classList.contains('hidden')) {
+          closeReceiptModal();
+          openReceiptBtn.focus();
         }
       });
 
       // Vintage Weekly Receipt Helpers & Controls (Sunday - Saturday)
       function getDateFromOffset(dayOffset) {
-        return new Date(YEAR, 0, 1 + dayOffset);
+        return new Date(2026, 11, 1 + dayOffset);
       }
 
       function getSundayOffset(dayOffset) {
         const dObj = getDateFromOffset(dayOffset);
         return dayOffset - dObj.getDay();
+      }
+
+      function isWithinLogRange(dateObj) {
+        return dateObj >= MIN_DATE && dateObj <= MAX_DATE;
       }
 
       function formatShortReceiptDate(dateObj) {
@@ -996,6 +962,7 @@
         const startDate = getDateFromOffset(startOffset);
         const endDate = getDateFromOffset(endOffset);
         const firstSundayOffset = getSundayOffset(0);
+        const maxDayOffset = Math.floor((MAX_DATE - MIN_DATE) / (1000 * 60 * 60 * 24));
         const weekNumber = Math.floor((startOffset - firstSundayOffset) / 7) + 1;
 
         receiptWeekLabel.textContent = `Week ${weekNumber}`;
@@ -1007,7 +974,7 @@
             : `${formatShortReceiptDate(startDate)}, ${startYear} - ${formatShortReceiptDate(endDate)}, ${endYear}`;
 
         prevWeekBtn.disabled = startOffset <= firstSundayOffset;
-        nextWeekBtn.disabled = endOffset >= 364;
+        nextWeekBtn.disabled = endOffset >= maxDayOffset;
 
         receiptItems.innerHTML = '';
         let workoutTotal = 0;
@@ -1015,8 +982,8 @@
 
         for (let offset = startOffset; offset <= endOffset; offset++) {
           const dObj = getDateFromOffset(offset);
-          const dateKey = formatDateKey(dObj.getMonth(), dObj.getDate());
-          const entry = dObj.getFullYear() === YEAR ? getEntry(dateKey) : { workout: '', joy: '', heart: false };
+          const dateKey = formatDateKey(dObj.getFullYear(), dObj.getMonth(), dObj.getDate());
+          const entry = isWithinLogRange(dObj) ? getEntry(dateKey) : { workout: '', joy: '', heart: false };
           const hasWorkout = entry.workout.trim().length > 0;
           if (hasWorkout) workoutTotal++;
           if (entry.heart) heartTotal++;
@@ -1048,9 +1015,15 @@
       }
 
       function openReceiptModal() {
-        const firstDayOfActiveMonth = new Date(YEAR, activeMonth, 1);
-        const janFirst = new Date(YEAR, 0, 1);
-        const diffDays = Math.floor((firstDayOfActiveMonth - janFirst) / (1000 * 60 * 60 * 24));
+        const now = new Date();
+        const todayLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const clampedDate =
+          todayLocal < MIN_DATE
+            ? MIN_DATE
+            : todayLocal > MAX_DATE
+              ? MAX_DATE
+              : todayLocal;
+        const diffDays = Math.floor((clampedDate - MIN_DATE) / (1000 * 60 * 60 * 24));
         currentWeekStartOffset = getSundayOffset(diffDays);
         renderReceipt();
         receiptModal.classList.remove('hidden');
@@ -1084,7 +1057,8 @@
       });
 
       nextWeekBtn.addEventListener('click', () => {
-        if (currentWeekStartOffset + 6 < 364) {
+        const maxDayOffset = Math.floor((MAX_DATE - MIN_DATE) / (1000 * 60 * 60 * 24));
+        if (currentWeekStartOffset + 6 < maxDayOffset) {
           currentWeekStartOffset += 7;
           renderReceipt();
         }
@@ -1149,8 +1123,8 @@
 
           for (let offset = startOffset; offset <= endOffset; offset++) {
             const dObj = getDateFromOffset(offset);
-            const dateKey = formatDateKey(dObj.getMonth(), dObj.getDate());
-            const entry = dObj.getFullYear() === YEAR ? getEntry(dateKey) : { workout: '', joy: '', heart: false };
+            const dateKey = formatDateKey(dObj.getFullYear(), dObj.getMonth(), dObj.getDate());
+            const entry = isWithinLogRange(dObj) ? getEntry(dateKey) : { workout: '', joy: '', heart: false };
             const rawWorkout = entry.workout.trim();
             const hasWorkout = rawWorkout.length > 0;
             if (hasWorkout) workoutTotal++;
@@ -1387,6 +1361,7 @@
       });
 
       // Initialize
+      initTodayCalendarBadge();
       renderSidebar();
       renderMonthView();
     })();
