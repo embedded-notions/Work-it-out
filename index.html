@@ -6,7 +6,7 @@
   <title>Work It Out</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans) & JetBrains Mono (Monospace) -->
+  <!-- Google Fonts: Playfair Display (Serif), Inter (Sans), JetBrains Mono (Monospace) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -114,6 +114,84 @@
     .animate-day-highlight {
       animation: dayHighlightPulse 1.6s ease-out;
     }
+
+    /* Vintage Thermal Paper Receipt Styling */
+    .receipt-paper {
+      position: relative;
+      background-color: #FCF9F2;
+      background-image: radial-gradient(rgba(44, 42, 41, 0.03) 1px, transparent 0);
+      background-size: 10px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #2C2A29;
+      box-shadow: 0 18px 40px rgba(44, 42, 41, 0.18), 0 4px 12px rgba(44, 42, 41, 0.08);
+    }
+    .receipt-paper::before,
+    .receipt-paper::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background-size: 16px 12px;
+      background-repeat: repeat-x;
+      pointer-events: none;
+    }
+    .receipt-paper::before {
+      top: -12px;
+      background-image:
+        linear-gradient(135deg, transparent 50%, #FCF9F2 50%),
+        linear-gradient(225deg, transparent 50%, #FCF9F2 50%);
+      background-position: 0 0;
+    }
+    .receipt-paper::after {
+      bottom: -12px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #FCF9F2 50%),
+        linear-gradient(315deg, transparent 50%, #FCF9F2 50%);
+      background-position: 0 0;
+    }
+    .receipt-divider {
+      border-top: 1px dashed #B5AC9B;
+    }
+    .receipt-quote-line {
+      white-space: nowrap;
+      overflow: hidden;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: #6E685F;
+      line-height: 1.4;
+      user-select: none;
+    }
+
+    /* Print only the receipt */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #receiptModal,
+      #receiptPrintArea,
+      #receiptPrintArea * {
+        visibility: visible !important;
+      }
+      #receiptModal {
+        position: static !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+      }
+      #receiptToolbar {
+        display: none !important;
+      }
+      #receiptPrintArea {
+        box-shadow: none !important;
+        width: 100% !important;
+        max-width: 340px !important;
+        margin: 0 auto !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row selection:bg-terracottaLight selection:text-terracotta">
@@ -121,7 +199,7 @@
   <!-- Mobile Top Header -->
   <header class="lg:hidden sticky top-0 z-30 bg-cream/95 backdrop-blur-sm border-b border-borderMuted px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <button id="mobileMenuBtn" aria-label="Toggle Menu" class="p-2 rounded-lg border border-borderMuted bg-paper text-charcoal hover:bg-parchment transition">
+      <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" class="p-2 rounded-lg border border-borderMuted bg-paper text-charcoal hover:bg-parchment transition">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
@@ -158,7 +236,7 @@
           <span id="sidebarYearTotal" class="font-mono text-xs text-charcoal font-medium">0 days in 2027</span>
         </div>
       </div>
-      <button id="closeSidebarBtn" aria-label="Close Menu" class="lg:hidden p-1.5 rounded-lg text-inkLight hover:text-charcoal hover:bg-borderMuted/40 transition">
+      <button id="closeSidebarBtn" type="button" aria-label="Close Menu" class="lg:hidden p-1.5 rounded-lg text-inkLight hover:text-charcoal hover:bg-borderMuted/40 transition">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
@@ -199,6 +277,15 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+        <!-- Printer / Weekly Receipt Button -->
+        <button id="openReceiptBtn" type="button" title="Weekly Workout Receipt" aria-label="Weekly Workout Receipt" class="inline-flex items-center justify-center p-2.5 rounded-2xl bg-paper border border-borderMuted text-charcoal hover:border-sage hover:text-sage hover:bg-sageLight/40 transition shadow-card">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9V2h12v7" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" rx="1" />
+          </svg>
+        </button>
+
         <!-- Jump to Date Button & Popover -->
         <div class="relative" id="jumpToDateWrapper">
           <button id="jumpToDateBtn" type="button" aria-expanded="false" aria-controls="jumpToDatePopover" title="Jump to Date" aria-label="Jump to Date" class="inline-flex items-center justify-center p-2.5 rounded-2xl bg-paper border border-borderMuted text-charcoal hover:border-sage hover:text-sage hover:bg-sageLight/40 transition shadow-card">
@@ -277,6 +364,89 @@
     </div>
   </div>
 
+  <!-- Vintage Weekly Receipt Modal -->
+  <div id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle" class="fixed inset-0 z-50 hidden bg-charcoal/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm my-auto flex flex-col gap-5">
+      <!-- Toolbar (Outside Receipt) -->
+      <div id="receiptToolbar" class="bg-paper border border-borderMuted rounded-2xl shadow-lg px-3 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1">
+          <button id="prevWeekBtn" type="button" title="Previous week" aria-label="Previous week" class="p-2 rounded-xl text-charcoal hover:bg-parchment hover:text-sage disabled:opacity-35 disabled:pointer-events-none transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <span id="receiptWeekLabel" class="font-mono text-[11px] uppercase tracking-wider text-inkLight px-1">Week 1</span>
+          <button id="nextWeekBtn" type="button" title="Next week" aria-label="Next week" class="p-2 rounded-xl text-charcoal hover:bg-parchment hover:text-sage disabled:opacity-35 disabled:pointer-events-none transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="printReceiptBtn" type="button" title="Save receipt as PNG" aria-label="Save receipt as PNG" class="inline-flex items-center justify-center p-2 rounded-xl bg-sage text-white hover:bg-sage/90 disabled:opacity-50 transition shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V2h12v7" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" rx="1" />
+            </svg>
+          </button>
+          <button id="closeReceiptBtn" type="button" title="Close" aria-label="Close" class="p-2 rounded-xl text-inkLight hover:text-charcoal hover:bg-parchment transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thermal Paper Receipt -->
+      <div id="receiptPrintArea" class="receipt-paper px-6 py-7 text-xs">
+        <div class="text-center space-y-1 pb-4">
+          <h3 id="receiptModalTitle" class="text-base font-semibold tracking-[0.22em] text-charcoal">WORK IT OUT</h3>
+          <p class="text-[11px] tracking-[0.14em] text-inkLight">WEEKLY WORKOUT RECEIPT</p>
+          <p id="receiptDateRange" class="text-[11px] text-charcoal/80 pt-1">JAN 01 - JAN 07, 2027</p>
+        </div>
+
+        <div class="receipt-divider my-2"></div>
+
+        <!-- Column Header -->
+        <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-inkLight py-1">
+          <span class="w-20 shrink-0">DAY</span>
+          <span class="flex-1 px-2">WORKOUT</span>
+          <span class="w-6 text-right shrink-0">&hearts;</span>
+        </div>
+
+        <div class="receipt-divider my-2"></div>
+
+        <!-- Dynamic Day Rows -->
+        <div id="receiptItems" class="space-y-2.5 py-2">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <div class="receipt-divider my-3"></div>
+
+        <!-- Summary Totals -->
+        <div class="space-y-1.5 text-[11px] py-1">
+          <div class="flex items-center justify-between">
+            <span class="text-inkLight">WORKOUTS LOGGED:</span>
+            <span id="receiptWorkoutCount" class="font-semibold text-charcoal">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-inkLight">SHOWED UP:</span>
+            <span id="receiptHeartCount" class="font-semibold text-terracotta">0 / 7 DAYS</span>
+          </div>
+        </div>
+
+        <div class="receipt-divider my-4"></div>
+
+        <!-- Continuous Single-Line Bottom Quote -->
+        <div class="receipt-quote-line pt-1 -mx-6 px-0 text-center" aria-label="You do it for you do it for you do it">
+          YOU DO IT FOR YOU DO IT FOR YOU DO IT YOU DO IT FOR YOU DO IT FOR YOU DO IT
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const YEAR = 2027;
@@ -292,6 +462,7 @@
       let activeMonth = 0; // 0 = January
       let habitData = loadData();
       let toastTimer = null;
+      let isExportingReceipt = false;
 
       // DOM References
       const monthNav = document.getElementById('monthNav');
@@ -307,6 +478,7 @@
       const closeSidebarBtn = document.getElementById('closeSidebarBtn');
       const exportBtn = document.getElementById('exportBtn');
       const importInput = document.getElementById('importInput');
+      const importLabel = document.querySelector('label[for="importInput"]');
       const toastEl = document.getElementById('toast');
       const toastMessage = document.getElementById('toastMessage');
       const jumpToDateWrapper = document.getElementById('jumpToDateWrapper');
@@ -317,6 +489,22 @@
       const jumpToDateForm = document.getElementById('jumpToDateForm');
       const jumpDateInput = document.getElementById('jumpDateInput');
       const jumpDateError = document.getElementById('jumpDateError');
+
+      // Receipt Modal DOM References
+      const openReceiptBtn = document.getElementById('openReceiptBtn');
+      const receiptModal = document.getElementById('receiptModal');
+      const closeReceiptBtn = document.getElementById('closeReceiptBtn');
+      const printReceiptBtn = document.getElementById('printReceiptBtn');
+      const prevWeekBtn = document.getElementById('prevWeekBtn');
+      const nextWeekBtn = document.getElementById('nextWeekBtn');
+      const receiptWeekLabel = document.getElementById('receiptWeekLabel');
+      const receiptDateRange = document.getElementById('receiptDateRange');
+      const receiptItems = document.getElementById('receiptItems');
+      const receiptWorkoutCount = document.getElementById('receiptWorkoutCount');
+      const receiptHeartCount = document.getElementById('receiptHeartCount');
+
+      // Weekly Receipt State (0-indexed offset from Jan 1, 2027, snapped to Sunday)
+      let currentWeekStartOffset = 0;
 
       // Helpers
       function formatDateKey(monthIndex, day) {
@@ -350,7 +538,7 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(habitData));
         } catch (err) {
           console.error('Failed to save habit data:', err);
-          showToast('Storage limit reached — export JSON to back up');
+          showToast('Storage limit reached — save a backup');
         }
       }
 
@@ -506,28 +694,42 @@
             </div>
           `;
 
-          // Mobile Heart Button (placed inline with date on small screens)
-          const heartBtnMobile = createHeartButton(dateKey, entry.heart, card);
+          // Mobile Heart Button
+          const heartBtnMobile = createHeartButton(dateKey, entry.heart);
           heartBtnMobile.classList.add('md:hidden');
           dateCol.appendChild(heartBtnMobile);
 
           // 2. Workout Input Column
           const workoutCol = document.createElement('div');
-          workoutCol.className = 'md:col-span-4 flex items-center gap-2.5';
+          workoutCol.className = 'md:col-span-4 relative flex items-center';
           const workoutLabel = document.createElement('label');
           const workoutInputId = `workout-${dateKey}`;
           workoutLabel.setAttribute('for', workoutInputId);
           workoutLabel.setAttribute('title', 'Workout');
           workoutLabel.setAttribute('aria-label', 'Workout');
-          workoutLabel.className = 'text-inkLight shrink-0 flex items-center justify-center cursor-pointer';
+          workoutLabel.className = 'absolute left-1.5 text-inkLight/80 shrink-0 flex items-center justify-center cursor-pointer pointer-events-none';
           workoutLabel.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6.5 6.5h11" class="hidden" />
-              <path d="M14.4 14.4 9.6 9.6" />
-              <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" />
-              <path d="m21.5 21.5-1.4-1.4" />
-              <path d="M3.9 3.9 2.5 2.5" />
-              <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <!-- Center grip bar -->
+              <rect x="9.5" y="10.7" width="9" height="2.6" rx="0.8" fill="currentColor" fill-opacity="0.18" stroke-width="1.2" />
+              <!-- Subtle grip knurling ticks -->
+              <line x1="11.5" y1="10.9" x2="11.5" y2="13.1" stroke-width="0.7" opacity="0.6" />
+              <line x1="13.1" y1="10.9" x2="13.1" y2="13.1" stroke-width="0.7" opacity="0.6" />
+              <line x1="14.9" y1="10.9" x2="14.9" y2="13.1" stroke-width="0.7" opacity="0.6" />
+              <line x1="16.5" y1="10.9" x2="16.5" y2="13.1" stroke-width="0.7" opacity="0.6" />
+              <!-- Left & right collar rings -->
+              <rect x="8.3" y="9.4" width="1.3" height="5.2" rx="0.5" fill="currentColor" stroke-width="0.8" />
+              <rect x="18.4" y="9.4" width="1.3" height="5.2" rx="0.5" fill="currentColor" stroke-width="0.8" />
+              <!-- Left weight plates (inner larger beveled plate + outer smaller plate + end cap) -->
+              <rect x="5" y="5" width="3.2" height="14" rx="1.2" fill="currentColor" fill-opacity="0.85" stroke-width="1.1" />
+              <line x1="6.1" y1="6.5" x2="6.1" y2="17.5" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="0.7" />
+              <rect x="2.3" y="7" width="2.6" height="10" rx="1" fill="currentColor" stroke-width="1" />
+              <rect x="1" y="10.2" width="1.2" height="3.6" rx="0.5" fill="currentColor" stroke-width="0.7" />
+              <!-- Right weight plates (inner larger beveled plate + outer smaller plate + end cap) -->
+              <rect x="19.8" y="5" width="3.2" height="14" rx="1.2" fill="currentColor" fill-opacity="0.85" stroke-width="1.1" />
+              <line x1="21.9" y1="6.5" x2="21.9" y2="17.5" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="0.7" />
+              <rect x="23.1" y="7" width="2.6" height="10" rx="1" fill="currentColor" stroke-width="1" />
+              <rect x="25.8" y="10.2" width="1.2" height="3.6" rx="0.5" fill="currentColor" stroke-width="0.7" />
             </svg>
           `;
           const workoutInput = document.createElement('input');
@@ -535,7 +737,7 @@
           workoutInput.type = 'text';
           workoutInput.value = entry.workout;
           workoutInput.setAttribute('aria-label', 'Workout');
-          workoutInput.className = 'journal-input w-full py-1.5 px-1 text-sm text-charcoal';
+          workoutInput.className = 'journal-input w-full py-1.5 pl-8 pr-1 text-sm text-charcoal';
           workoutInput.addEventListener('input', (e) => {
             updateEntry(dateKey, { workout: e.target.value });
           });
@@ -544,15 +746,15 @@
 
           // 3. Joy Input Column
           const joyCol = document.createElement('div');
-          joyCol.className = 'md:col-span-4 flex items-center gap-2.5';
+          joyCol.className = 'md:col-span-4 relative flex items-center';
           const joyLabel = document.createElement('label');
           const joyInputId = `joy-${dateKey}`;
           joyLabel.setAttribute('for', joyInputId);
           joyLabel.setAttribute('title', 'Joy');
           joyLabel.setAttribute('aria-label', 'Joy');
-          joyLabel.className = 'text-inkLight shrink-0 flex items-center justify-center cursor-pointer';
+          joyLabel.className = 'absolute left-1.5 text-inkLight/80 shrink-0 flex items-center justify-center cursor-pointer pointer-events-none';
           joyLabel.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4" />
               <path d="M12 2v2" />
               <path d="M12 20v2" />
@@ -569,7 +771,7 @@
           joyInput.type = 'text';
           joyInput.value = entry.joy;
           joyInput.setAttribute('aria-label', 'Joy');
-          joyInput.className = 'journal-input w-full py-1.5 px-1 text-sm text-charcoal';
+          joyInput.className = 'journal-input w-full py-1.5 pl-8 pr-1 text-sm text-charcoal';
           joyInput.addEventListener('input', (e) => {
             updateEntry(dateKey, { joy: e.target.value });
           });
@@ -579,10 +781,9 @@
           // 4. Desktop Heart Toggle Column
           const heartCol = document.createElement('div');
           heartCol.className = 'hidden md:flex md:col-span-2 justify-end';
-          const heartBtnDesktop = createHeartButton(dateKey, entry.heart, card);
+          const heartBtnDesktop = createHeartButton(dateKey, entry.heart);
           heartCol.appendChild(heartBtnDesktop);
 
-          // Keep mobile & desktop buttons in sync if clicked
           function syncHeartButtons(isOn) {
             [heartBtnMobile, heartBtnDesktop].forEach((b) => {
               setHeartButtonState(b, isOn);
@@ -603,9 +804,10 @@
               updateEntry(dateKey, { heart: nextState });
               syncHeartButtons(nextState);
               if (nextState) {
-                btn.querySelector('svg').classList.remove('animate-heart');
-                void btn.querySelector('svg').offsetWidth; // trigger reflow
-                btn.querySelector('svg').classList.add('animate-heart');
+                const svg = btn.querySelector('svg');
+                svg.classList.remove('animate-heart');
+                void svg.offsetWidth;
+                svg.classList.add('animate-heart');
               }
               updateCounters();
             });
@@ -660,7 +862,9 @@
       function closeMobileSidebar() {
         sidebar.classList.add('-translate-x-full');
         sidebarOverlay.classList.add('hidden');
-        document.body.style.overflow = '';
+        if (receiptModal.classList.contains('hidden')) {
+          document.body.style.overflow = '';
+        }
       }
 
       mobileMenuBtn.addEventListener('click', openMobileSidebar);
@@ -759,13 +963,384 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !jumpToDatePopover.classList.contains('hidden')) {
-          closeJumpPopover();
-          jumpToDateBtn.focus();
+        if (e.key === 'Escape') {
+          if (!receiptModal.classList.contains('hidden')) {
+            closeReceiptModal();
+            openReceiptBtn.focus();
+          } else if (!jumpToDatePopover.classList.contains('hidden')) {
+            closeJumpPopover();
+            jumpToDateBtn.focus();
+          }
         }
       });
 
-      // Export JSON
+      // Vintage Weekly Receipt Helpers & Controls (Sunday - Saturday)
+      function getDateFromOffset(dayOffset) {
+        return new Date(YEAR, 0, 1 + dayOffset);
+      }
+
+      function getSundayOffset(dayOffset) {
+        const dObj = getDateFromOffset(dayOffset);
+        return dayOffset - dObj.getDay();
+      }
+
+      function formatShortReceiptDate(dateObj) {
+        const mon = MONTHS[dateObj.getMonth()].slice(0, 3).toUpperCase();
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        return `${mon} ${day}`;
+      }
+
+      function renderReceipt() {
+        const startOffset = currentWeekStartOffset;
+        const endOffset = startOffset + 6;
+        const startDate = getDateFromOffset(startOffset);
+        const endDate = getDateFromOffset(endOffset);
+        const firstSundayOffset = getSundayOffset(0);
+        const weekNumber = Math.floor((startOffset - firstSundayOffset) / 7) + 1;
+
+        receiptWeekLabel.textContent = `Week ${weekNumber}`;
+        const endYear = endDate.getFullYear();
+        const startYear = startDate.getFullYear();
+        receiptDateRange.textContent =
+          startYear === endYear
+            ? `${formatShortReceiptDate(startDate)} - ${formatShortReceiptDate(endDate)}, ${endYear}`
+            : `${formatShortReceiptDate(startDate)}, ${startYear} - ${formatShortReceiptDate(endDate)}, ${endYear}`;
+
+        prevWeekBtn.disabled = startOffset <= firstSundayOffset;
+        nextWeekBtn.disabled = endOffset >= 364;
+
+        receiptItems.innerHTML = '';
+        let workoutTotal = 0;
+        let heartTotal = 0;
+
+        for (let offset = startOffset; offset <= endOffset; offset++) {
+          const dObj = getDateFromOffset(offset);
+          const dateKey = formatDateKey(dObj.getMonth(), dObj.getDate());
+          const entry = dObj.getFullYear() === YEAR ? getEntry(dateKey) : { workout: '', joy: '', heart: false };
+          const hasWorkout = entry.workout.trim().length > 0;
+          if (hasWorkout) workoutTotal++;
+          if (entry.heart) heartTotal++;
+
+          const row = document.createElement('div');
+          row.className = 'flex items-start justify-between gap-2 text-[11px] leading-snug';
+
+          const daySpan = document.createElement('span');
+          daySpan.className = 'w-20 shrink-0 text-charcoal/90';
+          daySpan.textContent = `${WEEKDAYS_SHORT[dObj.getDay()].toUpperCase()} ${MONTHS[dObj.getMonth()].slice(0, 3).toUpperCase()} ${String(dObj.getDate()).padStart(2, '0')}`;
+
+          const workoutSpan = document.createElement('span');
+          workoutSpan.className = `flex-1 px-2 break-words ${hasWorkout ? 'text-charcoal' : 'text-inkLight/60'}`;
+          workoutSpan.textContent = hasWorkout ? entry.workout.trim() : '—';
+
+          const heartSpan = document.createElement('span');
+          heartSpan.className = `w-6 text-right shrink-0 ${entry.heart ? 'text-terracotta' : 'text-inkLight/40'}`;
+          heartSpan.textContent = entry.heart ? '♥' : '·';
+
+          row.appendChild(daySpan);
+          row.appendChild(workoutSpan);
+          row.appendChild(heartSpan);
+          receiptItems.appendChild(row);
+        }
+
+        const daysInSlice = 7;
+        receiptWorkoutCount.textContent = String(workoutTotal);
+        receiptHeartCount.textContent = `${heartTotal} / ${daysInSlice} DAYS`;
+      }
+
+      function openReceiptModal() {
+        const firstDayOfActiveMonth = new Date(YEAR, activeMonth, 1);
+        const janFirst = new Date(YEAR, 0, 1);
+        const diffDays = Math.floor((firstDayOfActiveMonth - janFirst) / (1000 * 60 * 60 * 24));
+        currentWeekStartOffset = getSundayOffset(diffDays);
+        renderReceipt();
+        receiptModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeReceiptModal() {
+        receiptModal.classList.add('hidden');
+        if (sidebarOverlay.classList.contains('hidden')) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      openReceiptBtn.addEventListener('click', openReceiptModal);
+      closeReceiptBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeReceiptModal();
+      });
+      receiptModal.addEventListener('click', (e) => {
+        if (e.target === receiptModal) {
+          closeReceiptModal();
+        }
+      });
+
+      prevWeekBtn.addEventListener('click', () => {
+        const firstSundayOffset = getSundayOffset(0);
+        if (currentWeekStartOffset - 7 >= firstSundayOffset) {
+          currentWeekStartOffset -= 7;
+          renderReceipt();
+        }
+      });
+
+      nextWeekBtn.addEventListener('click', () => {
+        if (currentWeekStartOffset + 6 < 364) {
+          currentWeekStartOffset += 7;
+          renderReceipt();
+        }
+      });
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let line = '';
+        for (let i = 0; i < words.length; i++) {
+          const testLine = line ? `${line} ${words[i]}` : words[i];
+          if (ctx.measureText(testLine).width > maxWidth && line) {
+            lines.push(line);
+            line = words[i];
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) lines.push(line);
+        return lines.length ? lines : ['—'];
+      }
+
+      async function exportReceiptAsPNG() {
+        if (isExportingReceipt) return;
+        isExportingReceipt = true;
+        printReceiptBtn.disabled = true;
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+
+          const startOffset = currentWeekStartOffset;
+          const endOffset = startOffset + 6;
+          const startDate = getDateFromOffset(startOffset);
+          const endDate = getDateFromOffset(endOffset);
+          const startYear = startDate.getFullYear();
+          const endYear = endDate.getFullYear();
+          const dateRangeText =
+            startYear === endYear
+              ? `${formatShortReceiptDate(startDate)} - ${formatShortReceiptDate(endDate)}, ${endYear}`
+              : `${formatShortReceiptDate(startDate)}, ${startYear} - ${formatShortReceiptDate(endDate)}, ${endYear}`;
+          const daysInSlice = 7;
+
+          const width = 420;
+          const padX = 28;
+          const toothW = 16;
+          const toothH = 12;
+          const colDayW = 94;
+          const colHeartW = 28;
+          const colWorkoutW = width - padX * 2 - colDayW - colHeartW - 16;
+          const monoFont = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+
+          const scratch = document.createElement('canvas');
+          const sCtx = scratch.getContext('2d');
+          sCtx.font = `12px ${monoFont}`;
+
+          const rows = [];
+          let workoutTotal = 0;
+          let heartTotal = 0;
+          let rowsHeight = 0;
+
+          for (let offset = startOffset; offset <= endOffset; offset++) {
+            const dObj = getDateFromOffset(offset);
+            const dateKey = formatDateKey(dObj.getMonth(), dObj.getDate());
+            const entry = dObj.getFullYear() === YEAR ? getEntry(dateKey) : { workout: '', joy: '', heart: false };
+            const rawWorkout = entry.workout.trim();
+            const hasWorkout = rawWorkout.length > 0;
+            if (hasWorkout) workoutTotal++;
+            if (entry.heart) heartTotal++;
+
+            const dayLabel = `${WEEKDAYS_SHORT[dObj.getDay()].toUpperCase()} ${MONTHS[dObj.getMonth()].slice(0, 3).toUpperCase()} ${String(dObj.getDate()).padStart(2, '0')}`;
+            const wrappedWorkout = wrapCanvasText(sCtx, hasWorkout ? rawWorkout : '—', colWorkoutW);
+            const rowH = Math.max(24, wrappedWorkout.length * 17 + 10);
+            rowsHeight += rowH;
+
+            rows.push({
+              dayLabel,
+              wrappedWorkout,
+              hasWorkout,
+              heart: entry.heart,
+              rowH
+            });
+          }
+
+          const bodyHeight = 285 + rowsHeight;
+          const totalHeight = bodyHeight + toothH * 2;
+          const scale = 2;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width * scale;
+          canvas.height = totalHeight * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+
+          // Serrated thermal paper silhouette
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(0, toothH);
+          for (let x = 0; x < width; x += toothW) {
+            ctx.lineTo(x + toothW / 2, 0);
+            ctx.lineTo(Math.min(x + toothW, width), toothH);
+          }
+          ctx.lineTo(width, toothH + bodyHeight);
+          for (let x = width; x > 0; x -= toothW) {
+            ctx.lineTo(x - toothW / 2, totalHeight);
+            ctx.lineTo(Math.max(x - toothW, 0), toothH + bodyHeight);
+          }
+          ctx.closePath();
+          ctx.fillStyle = '#FCF9F2';
+          ctx.fill();
+          ctx.clip();
+
+          // Subtle paper grain
+          ctx.fillStyle = 'rgba(44, 42, 41, 0.03)';
+          for (let gy = toothH; gy < toothH + bodyHeight; gy += 10) {
+            for (let gx = 4; gx < width; gx += 10) {
+              ctx.fillRect(gx, gy, 1.5, 1.5);
+            }
+          }
+
+          function drawDashedLine(yPos) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#B5AC9B';
+            ctx.lineWidth = 1;
+            ctx.moveTo(padX, yPos);
+            ctx.lineTo(width - padX, yPos);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          let y = toothH + 40;
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = '#2C2A29';
+          ctx.font = `600 18px ${monoFont}`;
+          ctx.fillText('WORK IT OUT', width / 2, y);
+          y += 28;
+
+          ctx.fillStyle = '#6E685F';
+          ctx.font = `500 11px ${monoFont}`;
+          ctx.fillText('WEEKLY WORKOUT RECEIPT', width / 2, y);
+          y += 20;
+
+          ctx.fillStyle = 'rgba(44, 42, 41, 0.85)';
+          ctx.font = `400 11px ${monoFont}`;
+          ctx.fillText(dateRangeText, width / 2, y);
+          y += 28;
+
+          drawDashedLine(y);
+          y += 14;
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#6E685F';
+          ctx.font = `500 10px ${monoFont}`;
+          ctx.fillText('DAY', padX, y);
+          ctx.fillText('WORKOUT', padX + colDayW + 8, y);
+          ctx.textAlign = 'right';
+          ctx.fillText('♥', width - padX, y);
+          y += 20;
+
+          drawDashedLine(y);
+          y += 16;
+
+          ctx.font = `400 12px ${monoFont}`;
+          rows.forEach((row) => {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = 'rgba(44, 42, 41, 0.9)';
+            ctx.fillText(row.dayLabel, padX, y);
+
+            ctx.fillStyle = row.hasWorkout ? '#2C2A29' : 'rgba(110, 104, 95, 0.6)';
+            row.wrappedWorkout.forEach((wLine, idx) => {
+              ctx.fillText(wLine, padX + colDayW + 8, y + idx * 17);
+            });
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = row.heart ? '#C85A45' : 'rgba(110, 104, 95, 0.45)';
+            ctx.fillText(row.heart ? '♥' : '·', width - padX, y);
+
+            y += row.rowH;
+          });
+
+          y += 8;
+          drawDashedLine(y);
+          y += 18;
+
+          ctx.font = `400 12px ${monoFont}`;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#6E685F';
+          ctx.fillText('WORKOUTS LOGGED:', padX, y);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#2C2A29';
+          ctx.font = `600 12px ${monoFont}`;
+          ctx.fillText(String(workoutTotal), width - padX, y);
+          y += 22;
+
+          ctx.font = `400 12px ${monoFont}`;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#6E685F';
+          ctx.fillText('SHOWED UP:', padX, y);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#C85A45';
+          ctx.font = `600 12px ${monoFont}`;
+          ctx.fillText(`${heartTotal} / ${daysInSlice} DAYS`, width - padX, y);
+          y += 28;
+
+          drawDashedLine(y);
+          y += 20;
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#6E685F';
+          ctx.font = `400 10px ${monoFont}`;
+          ctx.fillText(
+            'YOU DO IT FOR YOU DO IT FOR YOU DO IT YOU DO IT FOR YOU DO IT FOR YOU DO IT',
+            width / 2,
+            y
+          );
+
+          ctx.restore();
+
+          const dataUrl = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.href = dataUrl;
+          link.download = 'work-it-out-weekly-receipt.png';
+          link.rel = 'noopener';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          showToast('Saved work-it-out-weekly-receipt.png');
+        } catch (err) {
+          console.error('Failed to export receipt PNG:', err);
+          showToast('Could not export PNG');
+        } finally {
+          isExportingReceipt = false;
+          printReceiptBtn.disabled = false;
+          closeReceiptBtn.focus();
+        }
+      }
+
+      printReceiptBtn.addEventListener('click', exportReceiptAsPNG);
+
+      // Keyboard support for Restore label button
+      if (importLabel) {
+        importLabel.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            importInput.click();
+          }
+        });
+      }
+
+      // Export JSON (Save)
       exportBtn.addEventListener('click', () => {
         try {
           const dataStr = JSON.stringify(habitData, null, 2);
@@ -773,19 +1348,19 @@
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          link.download = 'habit-log-2027-backup.json';
+          link.download = 'work-it-out-2027-backup.json';
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
-          URL.revokeObjectURL(url);
-          showToast('Exported habit-log-2027-backup.json');
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Saved backup');
         } catch (err) {
           console.error(err);
-          showToast('Export failed');
+          showToast('Save failed');
         }
       });
 
-      // Import JSON
+      // Import JSON (Restore)
       importInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -800,7 +1375,7 @@
             saveData();
             renderSidebar();
             renderMonthView();
-            showToast('Backup imported successfully');
+            showToast('Backup restored');
           } catch (err) {
             console.error(err);
             showToast('Invalid JSON backup file');
